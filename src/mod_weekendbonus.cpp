@@ -39,18 +39,18 @@ time_t WeekendBonus::GetTimeUntilNextEvent() const
 
     for (uint32 id : EventIds)
     {
-        if (sGameEventMgr->IsActiveEvent(id))
+        if (id >= sGameEventMgr->GetEventMap().size() || sGameEventMgr->IsActiveEvent(uint16(id)))
             continue;
 
-        time_t nextStart = sGameEventMgr->GetNextEventUpdateTime(id);
-        
-        // If the event is in the future and earlier than what we found so far
-        if (nextStart > now)
+        // NextCheck returns the seconds until the next state change (start or stop).
+        // For inactive events, it returns the time until the event starts.
+        // If the event has permanently ended, it returns max_ge_check_delay.
+        uint32 delay = sGameEventMgr->NextCheck(uint16(id));
+        if (delay < max_ge_check_delay)
         {
+            time_t nextStart = now + delay;
             if (earliestStart == 0 || nextStart < earliestStart)
-            {
                 earliestStart = nextStart;
-            }
         }
     }
 
