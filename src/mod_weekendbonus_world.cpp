@@ -10,12 +10,7 @@ void WeekendBonus::OnStartup()
     }
 
     Triggered = false;
-    LocalTime = time(NULL);
-
-    if ((localtime(&LocalTime)->tm_wday == Day::FRIDAY && localtime(&LocalTime)->tm_hour >= 18) || localtime(&LocalTime)->tm_wday == Day::SATURDAY || localtime(&LocalTime)->tm_wday == Day::SUNDAY)
-    {
-        SetRates(true);
-    }
+    SetRates(IsAnyEventActive());
 }
 
 void WeekendBonus::OnUpdate(uint32 diff)
@@ -28,16 +23,16 @@ void WeekendBonus::OnUpdate(uint32 diff)
     CheckTime += Milliseconds(diff);
     if (CheckTime > CheckFrequency)
     {
-        LocalTime = time(NULL);
+        bool currentlyActive = IsAnyEventActive();
 
-        if ((localtime(&LocalTime)->tm_wday == Day::FRIDAY && localtime(&LocalTime)->tm_hour >= 18) && !Triggered)
+        if (currentlyActive && !Triggered)
         {
-            sWorldSessionMgr->SendServerMessage(SERVER_MSG_STRING, "The weekend bonus is now active, granting you bonuses!");
+            sWorldSessionMgr->SendServerMessage(SERVER_MSG_STRING, "The event bonus is now active, enjoy the boosts!");
             SetRates(true);
         }
-        else if (localtime(&LocalTime)->tm_wday == Day::MONDAY && Triggered)
+        else if (!currentlyActive && Triggered)
         {
-            sWorldSessionMgr->SendServerMessage(SERVER_MSG_STRING, "The weekend bonus is no longer active.");
+            sWorldSessionMgr->SendServerMessage(SERVER_MSG_STRING, "The event bonus is no longer active. Take a break or go to bed.");
             SetRates(false);
         }
 
@@ -49,7 +44,7 @@ void WeekendBonus::OnUpdate(uint32 diff)
         AnnouncementTime += Milliseconds(diff);
         if (AnnouncementTime > AnnouncementFrequency)
         {
-            sWorldSessionMgr->SendServerMessage(SERVER_MSG_STRING, "The weekend bonus is active, granting you bonuses!");
+            sWorldSessionMgr->SendServerMessage(SERVER_MSG_STRING, "The event bonus is active, enjoy the boosts!");
             AnnouncementTime = 0s;
         }
     }

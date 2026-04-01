@@ -1,6 +1,7 @@
 #include "mod_weekendbonus.h"
-
 #include "Config.h"
+#include "Tokenize.h"
+#include <string>
 
 void WeekendBonus::OnAfterConfigLoad(bool reload)
 {
@@ -16,16 +17,18 @@ void WeekendBonus::OnAfterConfigLoad(bool reload)
     ProficienciesMultiplier = sConfigMgr->GetOption<uint32>("WeekendBonus.Multiplier.Proficiencies", 2);
     HonorMultiplier = sConfigMgr->GetOption<float>("WeekendBonus.Multiplier.Honor", 2.0f);
 
+    EventIds.clear();
+    std::string eventIdsStr = sConfigMgr->GetOption<std::string>("WeekendBonus.EventIds", "1000 1001");
+    std::vector<std::string_view> tokens = Acore::Tokenize(eventIdsStr, ' ', true);
+    for (auto const& token : tokens)
+    {
+        if (uint32 id = Acore::StringTo<uint32>(token).value_or(0))
+            EventIds.push_back(id);
+    }
+
     if (reload)
     {
-        if ((localtime(&LocalTime)->tm_wday == Day::FRIDAY && localtime(&LocalTime)->tm_hour >= 18) || localtime(&LocalTime)->tm_wday == Day::SATURDAY || localtime(&LocalTime)->tm_wday == Day::SUNDAY)
-        {
-            SetRates(true);
-        }
-        else
-        {
-            SetRates(false);
-        }
+        SetRates(IsAnyEventActive());
     }
 }
 

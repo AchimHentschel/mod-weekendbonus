@@ -2,17 +2,7 @@
 #define MOD_WEEKENDBONUS_H
 
 #include "ScriptMgr.h"
-
-enum Day
-{
-    SUNDAY = 0,
-    MONDAY,
-    TUESDAY,
-    WEDNESDAY,
-    THURSDAY,
-    FRIDAY,
-    SATURDAY
-};
+#include <vector>
 
 class WeekendBonus : public PlayerScript, WorldScript
 {
@@ -32,6 +22,10 @@ private:
     void SetRates(bool /*active*/);
     bool HasActiveMultipliers();
 
+    bool IsAnyEventActive() const;
+    uint32 GetActiveEventId() const;
+    time_t GetTimeUntilNextEvent() const;
+
     bool Triggered;
     time_t LocalTime;
     Milliseconds CheckFrequency;
@@ -45,6 +39,8 @@ private:
     float ReputationMultiplier;
     uint32 ProficienciesMultiplier;
     float HonorMultiplier;
+
+    std::vector<uint32> EventIds;
 
     float DefaultExperienceMultiplier[6];
     float DefaultBattlegroundExperienceMultiplier[6];
